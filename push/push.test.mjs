@@ -235,3 +235,20 @@ test('texts', () => {
   assert.equal(words.body, 'ਹਰਿ — ਪ੍ਰਭੂ\nਨਾਮੁ — ਨਾਮ');
   assert.equal(TEXT.kosh([{ word: 'ਹਰਿ', pa: 'ਪ੍ਰਭੂ', en: 'God' }], 'en').title, '📚 New in the dictionary: ਹਰਿ');
 });
+
+test('“Submit all”: one notice with many entries, each announced', async () => {
+  const { db, fcm, go, token } = world();
+  await go(T0);
+  token('A', { topics: ['vyakhya', 'kosh'] });
+  await go(T0 + 15 * MIN);
+  const at = T0 + 20 * MIN;
+  for (const v of [100, 101]) db.put(`interpretations/G-${v}`, { ang: 12, verseId: v, scope: 'verse', status: 'approved', currentVersion: 1, createdBy: 'u2', lastEditedAt: at, verseGurmukhi: 'ਸੋ ਪੁਰਖੁ ਨਿਰੰਜਨੁ ਹਰਿ ਪੁਰਖੁ ਨਿਰੰਜਨੁ ॥' });
+  db.put('notifications/n1', { type: 'new', interpretationId: 'G-100', ang: 12, verseId: 100, actorUid: 'u2', createdAt: at,
+    items: [{ id: 'G-100', type: 'new', ang: 12, verseId: 100 }, { id: 'G-101', type: 'new', ang: 12, verseId: 101 }] });
+  await go(T0 + 30 * MIN);
+  const waiting = JSON.stringify(db.data('pushState/main'));
+  assert.ok(waiting.includes('G-100') && waiting.includes('G-101'), 'both entries are remembered');
+  fcm.clear();
+  await go(T0 + 100 * MIN);
+  assert.equal(fcm.to(`sl_vyakhya_pa_${ED_DAY}`).length > 0, true, 'announced once it has been quiet');
+});

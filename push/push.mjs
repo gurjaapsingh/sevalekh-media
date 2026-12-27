@@ -438,8 +438,14 @@ export async function run(ctx) {
   {
     const feed = await db.collection('notifications').where('createdAt', '>', S.feedAt).orderBy('createdAt').limit(500).get();
     const teamEvents = [];
-    for (const d of feed.docs) {
+    // "Submit all" (the app's outbox.ts) sends one notice with many entries in it: each counts as its own.
+    const entries = feed.docs.flatMap((d) => {
       const n = d.data();
+      return Array.isArray(n.items) && n.items.length
+        ? n.items.map((i) => ({ ...n, items: undefined, interpretationId: i.id, type: i.type, ang: i.ang, verseId: i.verseId, word: i.word }))
+        : [n];
+    });
+    for (const n of entries) {
       S.feedAt = Math.max(S.feedAt, Number(n.createdAt) || 0);
       const iid = String(n.interpretationId ?? '');
       const key = iid.startsWith('definitions/') ? `d:${iid.slice('definitions/'.length)}`
