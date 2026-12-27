@@ -4,10 +4,13 @@
 SevaLekh's 🎬 video maker and 🔊 Listen, on the phone. Download on the phone → open → allow installs
 from this source → Install → open → ▶ Start.
 
+`sevalekh-voices.json`: the latest version (the app and sevalekh.com's ☰ menu check it for updates).
+
 Direct link: https://raw.githubusercontent.com/gurjaapsingh/sevalekh-media/downloads/sevalekh-voices.apk
 
 | version | date | SHA-256 |
 |---|---|---|
+| 1.2 | 2026-12-27 | 9cc9bcec2690dac362fc5752872e6879257ed676b21ed5def90de9bdaf2f401d — the phone's voice engine (every app), a voice per language, mixed text script by script, update check |
 | 1.1 | 2026-12-27 | 127e658a11d224d5fe141417b4d4b62f3ad94e6c633829d8cf0717447c092fef — the phone's own engines (Google's Punjabi, Samsung…) and Azure's Punjabi beside Edge |
 | 1.0 | 2026-12-27 | 439dd4879793fdd9a1146752a12d94d0136e88c8496ca1d2b24681df5844ad19 |
 
