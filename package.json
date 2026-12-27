@@ -6,7 +6,8 @@
   "scripts": {
     "make": "node make.mjs",
     "karaoke": "node karaoke-video.mjs",
-    "test:karaoke": "node --test test-karaoke.mjs"
+    "test:karaoke": "node --test test-karaoke.mjs",
+    "test:watch": "node --test test-watch.mjs"
   },
   "dependencies": { "playwright": "^1.48.0" }
 }

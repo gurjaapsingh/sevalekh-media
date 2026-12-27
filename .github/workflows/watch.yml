@@ -1,0 +1,38 @@
+# ⏰ Decides when the day's MukhWak media is made (watch.mjs): from 6 pm Alberta
+# time (00:00 UTC, all year), every 15 minutes until SGPC has the new MukhWak;
+# and again once meanings of its verses were edited or added and then left alone
+# for an hour. It starts "Daily MukhWak media", which does the work.
+#
+# GitHub drops most scheduled starts, so there are many: the first that gets
+# through stays on through the evening, and the others wait or do nothing.
+name: MukhWak watcher
+
+on:
+  schedule:
+    - cron: '7,22,37,52 16-23 * * *'  # 10 am – 6 pm Alberta: waits for 6 pm (before ~10:30: one look)
+    - cron: '7,22,37,52 0-5 * * *'    # 6 pm – midnight, if none got through before
+    - cron: '20 6-15 * * *'           # the rest of the day: one look for edits
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write   # start the build, and keep the schedules switched on
+
+concurrency:
+  group: watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node watch.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+          AUDIO_RELAY: ${{ vars.AUDIO_RELAY || '' }}
