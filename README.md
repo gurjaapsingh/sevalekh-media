@@ -1,6 +1,6 @@
 # 📦 SevaLekh media robot (backup)
 
-Every morning (India time) this makes the day's **ਮੁੱਖਵਾਕ pictures and videos** — the same cards phones draw, with SevaLekh's approved vyakhya — and publishes them on **GitHub Pages**. The app can then hand people ready-made files instead of making videos on their phones.
+As soon as SGPC publishes it, this makes the day's **ਮੁੱਖਵਾਕ pictures and videos** — the same cards phones draw, with SevaLekh's approved vyakhya — and publishes them on **GitHub Pages**. The app can then hand people ready-made files instead of making videos on their phones.
 
 It is **free**: GitHub Actions and GitHub Pages cost nothing for a public repository. Nothing here touches Firebase, so SevaLekh stays on the free Spark plan.
 
@@ -24,9 +24,9 @@ What it makes, for each language in `LANGS` (default `pa,en,pnb,hi` — ਪੰ�
 3. ffmpeg turns cards + audio into the videos. The cards follow the recitation: the first card stays over the opening (25 s at 1×), the verses in proportion, and the closing card over the repeat at the recording's end (about 14% of it, 12–90 s — the last verses and the opening sung again). The 90-second video keeps those timings and ends on a few seconds of the closing card. Videos are encoded three at a time with x264's `veryfast` preset (still pictures don't gain from slower presets), so a run of about 28 videos (4 + 2 + 2 per language × 4 languages) takes a few minutes.
 4. The workflow publishes the result on GitHub Pages, replacing yesterday's.
 
-A quick check (`check.mjs`, a few seconds) runs every 15 minutes from 05:15 to 12:45 India time (17:45–01:15 the evening before in Edmonton). The slow build starts only once BaniDB has today's MukhWak, SGPC's audio is up, and today's isn't published yet — so early checks just wait instead of failing. GitHub often starts scheduled runs late or skips slots when it's busy; many cheap checks make the morning video dependable.
+**When it runs** (`watch.yml` → `watch.mjs`): from **6 pm Alberta time** (00:00 UTC, 05:30 in India) it looks **every 15 minutes** until SGPC has the new MukhWak and its audio, then starts *Daily MukhWak media*. GitHub starts only a few of a day's scheduled runs, often hours late, so the first watcher run that gets through in the day stays on: it waits for 6 pm and keeps looking until 11 pm. (Alberta stopped changing its clocks in 2026, so the hour never shifts.)
 
-**Edited meanings:** the check also runs hourly for the rest of India's day. If meanings of today's MukhWak were edited or approved after the morning's run, it makes everything again (without posting to Telegram again). It notices changes by a fingerprint of the approved entries (`fingerprint.mjs`, Firestore's public API — no key).
+**Edited meanings:** if meanings of the MukhWak's own verses, or commentary on its Shabads, are edited or added after that, everything is made again **an hour after the last change** (without posting again). Until 11 pm Alberta time that is noticed within 15 minutes; later in the day, whenever GitHub starts one of the hourly looks. It notices changes by a fingerprint of the approved entries (`fingerprint.mjs`, Firestore's public API — no key). Tests: `npm run test:watch`.
 
 **Visitors' copy (`snapshot.mjs`):** each build also writes `data/approved.json` and `data/definitions.json` — every approved meaning and Shabadkosh definition, without volunteers' account ids or edit history. SevaLekh's public view and public dictionary load these instead of reading each entry from the database, which keeps Firebase's free plan (50,000 reads a day) from running out. The Ang a visitor opens is still read live.
 
@@ -131,7 +131,7 @@ Optional repository *variables*: `PUSH_QUIET_MINUTES` (60), `PUSH_MIN_GAP_HOURS`
 
 - **Speeds:** each shortened video is the whole MukhWak at the speed that fits (recording length ÷ the length), at most the Admin's speed (1.6× by default); beyond that, its start at that speed. The JSON marks each video `whole: true/false`. Any other speed can be made on a phone in the app (⏩ ×), or asked of the Telegram bot (`@yourbot 1.25x 2:00`). Each run's log prints the settings it saw.
 
-- **GitHub pauses scheduled workflows** in a repository with no activity for 60 days. If it stops, open Actions and re-enable it (or push any small change).
+- **GitHub switches scheduled workflows off** in a repository with no activity for 60 days (it did on 12 December 2026). The watcher now asks GitHub to keep them on at every run. If they stop all the same: Actions → *MukhWak watcher* → **Enable workflow**, the same for *Notifications*, then **Run workflow** on the watcher.
 - **Limits:** GitHub Pages sites up to 1 GB, about 100 GB of downloads a month — far more than a day's files (roughly 60–80 MB for three languages).
 - The **audio is SGPC's**. Sharing their recording is common, but if you also upload these videos to YouTube regularly, asking SGPC first is wise; YouTube may also flag the audio.
 - To test locally: `npm install`, `npx playwright install chromium`, have `ffmpeg` installed, then `node make.mjs` (output in `site/`).

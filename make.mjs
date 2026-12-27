@@ -23,7 +23,7 @@ import { chromium } from 'playwright';
 import { execFile, execFileSync } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { meaningsFingerprint, mukhwakAngs } from './fingerprint.mjs';
+import { meaningsFingerprint, mukhwakScope, banidbScope } from './fingerprint.mjs';
 import { writeSnapshot } from './snapshot.mjs';
 import { sgpcMukhwak } from './sgpc.mjs';
 import * as tts from './speak.mjs';
@@ -199,10 +199,10 @@ const cutSpans = [...new Set(Object.values(LENGTHS).flatMap((m) => Object.values
 const totals = [...cutSpans, audioSec];
 // Today's approved meanings, fingerprinted: the quick check makes everything
 // again later in the day if they change (an edit or a new approval).
-const fingerprint = await meaningsFingerprint(sgpcSpec
-  ? [...new Set(sgpcSpec.shabads.flatMap((s) => s.verses.map((v) => Number(v.pageNo))).filter(Boolean))].sort((a, b) => a - b)
-  : await mukhwakAngs(info.date.year, info.date.month, info.date.day));
-const index = { date: day, ang: info.ang, made: new Date().toISOString(), fingerprint, langs: {},
+// The scope is published too, so the check compares exactly the same verses.
+const scope = sgpcSpec ? mukhwakScope(sgpcSpec.shabads) : await banidbScope(info.date.year, info.date.month, info.date.day);
+const fingerprint = (await meaningsFingerprint(scope))?.hash ?? null;
+const index = { date: day, ang: info.ang, made: new Date().toISOString(), fingerprint, scope, langs: {},
   // Read from SGPC (BaniDB not updated yet): the app uses these until BaniDB has today's.
   ...(sgpcSpec ? { sgpc: { shabadIds: sgpcSpec.shabadIds, verseIds: sgpcSpec.sgpc.verseIds } } : {}) };
 

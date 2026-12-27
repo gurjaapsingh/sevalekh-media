@@ -1,22 +1,11 @@
-# 📦 SevaLekh: the day's MukhWak pictures and videos, made every morning (India time)
+# 📦 SevaLekh: the day's MukhWak pictures and videos, made as soon as SGPC has it
 # and published on GitHub Pages. Free for public repositories. See README.md.
 name: Daily MukhWak media
 
+# Started by the watcher (watch.yml), which knows when: after 6 pm Alberta time
+# once SGPC has the new MukhWak, and an hour after its meanings were edited.
+# No schedule of its own, so GitHub has none to switch off here.
 on:
-  schedule:
-    # A quick check (a few seconds, no installs) every ~10 minutes from 03:37 India
-    # time — SGPC puts the MukhWak up in the early morning (Oct 7: before 06:00) —
-    # then every 15 minutes to 12:45; the slow build runs only once today's text
-    # and audio are up and not yet published. GitHub often starts scheduled runs
-    # late or skips a slot when busy (worst on the hour), so many cheap checks,
-    # mostly off the round minutes, make the morning video dependable.
-    # (Edmonton: 16:07 the evening before onward, standard time.)
-    - cron: '7,17,27,37,47,57 22-23 * * *'  # 03:37–05:27 India
-    - cron: '*/15 0-6 * * *'       # 05:30–12:45 India
-    - cron: '7,22,37,52 0-3 * * *' # extra slots off the busy quarter-hours
-    # The rest of India's day, hourly: remakes the media if today's meanings
-    # were edited or approved after the morning run (a few seconds otherwise).
-    - cron: '20 7-17 * * *'        # 12:50–23:50 India
   workflow_dispatch:
     inputs:
       force:
@@ -25,6 +14,10 @@ on:
         default: false
       post:
         description: 'Also post (Telegram, Instagram, YouTube — whichever are set up)'
+        type: boolean
+        default: false
+      auto:
+        description: 'Set by the watcher — leave unticked'
         type: boolean
         default: false
 
@@ -84,9 +77,9 @@ jobs:
           # Made again because today's meanings changed: same as a forced run.
           FORCE: ${{ (inputs.force || needs.check.outputs.reason == 'edited') && '1' || '' }}
           AUDIO_RELAY: ${{ vars.AUDIO_RELAY || '' }}
-          # Optional Telegram channel posts (SOCIAL-AUTOPOST.md): scheduled runs, or "post" ticked.
+          # Optional Telegram channel posts (SOCIAL-AUTOPOST.md): the watcher's runs, or "post" ticked.
           # Only the morning's first build posts; a remake after edits doesn't post again.
-          POST: ${{ ((github.event_name == 'schedule' && needs.check.outputs.reason == 'new') || inputs.post) && '1' || '' }}
+          POST: ${{ ((inputs.auto && needs.check.outputs.reason == 'new') || inputs.post) && '1' || '' }}
           # Repository *secrets* (best); repository variables are accepted too.
           # (TG_MUKHWAK_BOT_TOKEN / MUKHWAK_CH: the names first used on this repository.)
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN || secrets.TG_MUKHWAK_BOT_TOKEN || vars.TELEGRAM_BOT_TOKEN }}
@@ -115,10 +108,10 @@ jobs:
   # 📣 Instagram Reel + YouTube Short, once the files are live on Pages (Instagram
   # fetches the video from there). Each runs only if its secrets are set —
   # SETUP-YOUTUBE-INSTAGRAM.md. Same rule as Telegram: the morning's first build
-  # on a schedule, or a manual run with "post" ticked.
+  # started by the watcher, or a manual run with "post" ticked.
   social:
     needs: [check, build, deploy]
-    if: needs.deploy.result == 'success' && ((github.event_name == 'schedule' && needs.check.outputs.reason == 'new') || inputs.post)
+    if: needs.deploy.result == 'success' && ((inputs.auto && needs.check.outputs.reason == 'new') || inputs.post)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
