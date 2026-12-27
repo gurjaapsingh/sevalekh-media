@@ -8,7 +8,7 @@ Direct link: https://raw.githubusercontent.com/gurjaapsingh/sevalekh-media/downl
 
 | version | date | SHA-256 |
 |---|---|---|
-| 1.0 | 2026-12-27 | b5481dec01c27c7ec51a8df57f52923209d4b7db4e63b63a1a7f6a65292fb61a |
+| 1.0 | 2026-12-27 | 439dd4879793fdd9a1146752a12d94d0136e88c8496ca1d2b24681df5844ad19 |
 
 Signed with SevaLekh Voices' own key (certificate SHA-256 e4d61afa38e2f4513afc93ad401ba12579bee76dc0520d0027e495f14b5bcf93).
 Source: the SevaLekh repo, tools/sevalekh-voices-android.
