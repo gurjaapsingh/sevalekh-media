@@ -1,6 +1,6 @@
 # SevaLekh downloads
 
-**sevalekh-voices.apk** — 📱 SevaLekh Voices for Android (8+): Microsoft Edge's natural voices for
+**sevalekh-voices.apk** — 📱 SevaLekh Voices for Android (8+): Microsoft Edge's natural voices (and the phone's own engines: Google's Punjabi, Samsung's…) for
 SevaLekh's 🎬 video maker and 🔊 Listen, on the phone. Download on the phone → open → allow installs
 from this source → Install → open → ▶ Start.
 
@@ -8,6 +8,7 @@ Direct link: https://raw.githubusercontent.com/gurjaapsingh/sevalekh-media/downl
 
 | version | date | SHA-256 |
 |---|---|---|
+| 1.1 | 2026-12-27 | 127e658a11d224d5fe141417b4d4b62f3ad94e6c633829d8cf0717447c092fef — the phone's own engines (Google's Punjabi, Samsung…) and Azure's Punjabi beside Edge |
 | 1.0 | 2026-12-27 | 439dd4879793fdd9a1146752a12d94d0136e88c8496ca1d2b24681df5844ad19 |
 
 Signed with SevaLekh Voices' own key (certificate SHA-256 e4d61afa38e2f4513afc93ad401ba12579bee76dc0520d0027e495f14b5bcf93).
