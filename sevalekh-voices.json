@@ -1,6 +1,6 @@
 {
-  "version": "1.2.1",
-  "code": 4,
+  "version": "1.2.2",
+  "code": 5,
   "url": "https://raw.githubusercontent.com/gurjaapsingh/sevalekh-media/downloads/sevalekh-voices.apk",
-  "notes": "The phone's voice engine for every app; real Punjabi voices first (Google's Voice I–IV, Azure's), Hindi only as the automatic backup."
+  "notes": "No more freezing when started while the voices load; Google's voices are no longer listed twice (as Samsung's)."
 }
