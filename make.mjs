@@ -182,6 +182,14 @@ if (!audioBuf) { console.error('SGPC audio not available (not up yet, or blocked
 await fs.writeFile(audioPath, audioBuf);
 const audioSec = Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', audioPath]).toString().trim());
 log(`Audio: ${audioSec.toFixed(1)} s`);
+// 🎵 A copy of the recording for SevaLekh's own makers (sevalekh.com → 🎬): SGPC's
+// site turns away the Cloudflare audio relay now, but GitHub Pages lets any page
+// read this file. Kept under SGPC's own file name, so a page asks for today's by name.
+const sgpcName = (info.audioUrl.split('?')[0].split('/').pop() || '').replace(/[^\w.-]/g, '');
+if (/\.mp3$/i.test(sgpcName)) {
+  await fs.mkdir(path.join(DIR, 'sgpc'), { recursive: true });
+  await fs.copyFile(audioPath, path.join(DIR, 'sgpc', sgpcName));
+}
 
 /**
  * How a length is made: { whole, speed, T } — the whole MukhWak sped up (at most
