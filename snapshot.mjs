@@ -79,10 +79,28 @@ function publicOnly(d) {
 }
 
 /** Writes OUT/data/*.json. Never throws: the visitors' pages fall back to the database. */
-export async function writeSnapshot(outDir, log = console.log) {
+/**
+ * `pagesUrl`: where the last copy is published. A remake later the same day
+ * (meanings edited) keeps that copy instead of reading every approved entry
+ * again (about 2,550 database reads): once a day is enough for visitors.
+ */
+const REUSE_FOR = 20 * 3_600_000;
+export async function writeSnapshot(outDir, log = console.log, pagesUrl = '') {
   const dir = path.join(outDir, 'data');
   await fs.mkdir(dir, { recursive: true });
   for (const [name, coll] of [['approved', 'interpretations'], ['definitions', 'definitions']]) {
+    if (pagesUrl) {
+      try {
+        const r = await fetch(`${pagesUrl.replace(/\/+$/, '')}/data/${name}.json?t=${Date.now()}`, { cache: 'no-store', signal: AbortSignal.timeout(20_000) });
+        const text = r.ok ? await r.text() : '';
+        const j = text ? JSON.parse(text) : null;
+        if (j && Array.isArray(j.items) && Date.now() - Number(j.at) < REUSE_FOR) {
+          await fs.writeFile(path.join(dir, `${name}.json`), text);
+          log(`Snapshot: kept today's copy of ${coll} (${j.items.length}, made ${new Date(Number(j.at)).toISOString()}) — no database reads.`);
+          continue;
+        }
+      } catch { /* read the database below */ }
+    }
     try {
       const items = (await approved(coll)).map(publicOnly);
       const at = Date.now();

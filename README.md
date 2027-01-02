@@ -24,9 +24,9 @@ What it makes, for each language in `LANGS` (default `pa,en,pnb,hi` — ਪੰ�
 3. ffmpeg turns cards + audio into the videos. The cards follow the recitation: the first card stays over the opening (25 s at 1×), the verses in proportion, and the closing card over the repeat at the recording's end (about 14% of it, 12–90 s — the last verses and the opening sung again). The 90-second video keeps those timings and ends on a few seconds of the closing card. Videos are encoded three at a time with x264's `veryfast` preset (still pictures don't gain from slower presets), so a run of about 28 videos (4 + 2 + 2 per language × 4 languages) takes a few minutes.
 4. The workflow publishes the result on GitHub Pages, replacing yesterday's.
 
-**When it runs** (`watch.yml` → `watch.mjs`): from **6 pm Alberta time** (00:00 UTC, 05:30 in India) it looks **every 15 minutes** until SGPC has the new MukhWak and its audio, then starts *Daily MukhWak media*. GitHub starts only a few of a day's scheduled runs, often hours late, so the first watcher run that gets through in the day stays on: it waits for 6 pm and keeps looking until 11 pm. (Alberta stopped changing its clocks in 2026, so the hour never shifts.)
+**When it runs** (`watch.yml` → `watch.mjs`): three looks a day, at **6:07, 7:07 and 8:07 pm Alberta time** (00:07–02:07 UTC, about 05:37–07:37 in India). A look starts *Daily MukhWak media* once SGPC has the new MukhWak and its audio; if it isn't up yet, the next look tries again. Each look reads the approved meanings on the MukhWak's Angs (about 60 database reads). GitHub sometimes starts scheduled runs late or skips one; *Run workflow* on the Actions tab starts a look by hand. (Alberta stopped changing its clocks in 2026, so the hour never shifts.)
 
-**Edited meanings:** if meanings of the MukhWak's own verses, or commentary on its Shabads, are edited or added after that, everything is made again **an hour after the last change** (without posting again). Until 11 pm Alberta time that is noticed within 15 minutes; later in the day, whenever GitHub starts one of the hourly looks. It notices changes by a fingerprint of the approved entries (`fingerprint.mjs`, Firestore's public API — no key). Tests: `npm run test:watch`.
+**Edited meanings:** if meanings of the MukhWak's own verses, or commentary on its Shabads, are edited or added after that, the next look makes everything again once the last change is **an hour old** (without posting again). After the 8:07 pm look, a remake needs *Run workflow* by hand. A remake keeps the day's visitors' copy (`data/*.json`) instead of reading every approved entry again. Changes are noticed by a fingerprint of the approved entries (`fingerprint.mjs`, Firestore's public API — no key). Tests: `npm run test:watch`.
 
 **Visitors' copy (`snapshot.mjs`):** each build also writes `data/approved.json` and `data/definitions.json` — every approved meaning and Shabadkosh definition, without volunteers' account ids or edit history. SevaLekh's public view and public dictionary load these instead of reading each entry from the database, which keeps Firebase's free plan (50,000 reads a day) from running out. The Ang a visitor opens is still read live.
 
@@ -83,7 +83,7 @@ npm run test:karaoke      # the same, with checks on the MP4: audio against the 
 
 ## 🔔 Notifications (phones and browsers)
 
-The same public repository also sends SevaLekh's notifications: `push/push.mjs`, every 15 minutes
+The same public repository also sends SevaLekh's notifications: `push/push.mjs`, once an hour
 (`.github/workflows/push.yml`). Free — GitHub Actions for a public repository, and Firebase Cloud
 Messaging on the Spark plan; a run with nothing to send takes seconds and a handful of database reads.
 

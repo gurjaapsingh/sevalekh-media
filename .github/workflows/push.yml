@@ -1,4 +1,8 @@
-# 🔔 SevaLekh notifications — every 15 minutes, all day (push/push.mjs).
+# 🔔 SevaLekh notifications — once an hour, all day (push/push.mjs).
+#
+# Was every 15 minutes (96 runs, over 1,150 database reads a day even with
+# nothing to send). Hourly is a quarter of that; a reply or the MukhWak
+# notice can arrive up to an hour later.
 #
 # Free: GitHub Actions costs nothing for a public repository, and Firebase
 # Cloud Messaging is free on the Spark plan. A run with nothing to send takes
@@ -16,7 +20,7 @@ name: Notifications
 on:
   schedule:
     # Off the busy round minutes (GitHub starts those late or skips them).
-    - cron: '4,19,34,49 * * * *'
+    - cron: '49 * * * *'
   workflow_dispatch:
     inputs:
       dry:

@@ -1,17 +1,21 @@
-# ⏰ Decides when the day's MukhWak media is made (watch.mjs): from 6 pm Alberta
-# time (00:00 UTC, all year), every 15 minutes until SGPC has the new MukhWak;
-# and again once meanings of its verses were edited or added and then left alone
-# for an hour. It starts "Daily MukhWak media", which does the work.
+# ⏰ Decides when the day's MukhWak media is made (watch.mjs): three looks a
+# day, one hour apart, from 6 pm Alberta time (00:00 UTC, about 5:30 am in
+# India, around when SGPC publishes the MukhWak). Each look starts "Daily
+# MukhWak media" when the new MukhWak is up (and posts it to Telegram), or when
+# its meanings were edited and then left alone for an hour; otherwise it stops
+# and the next look tries again. Each look reads the approved meanings on the
+# MukhWak's Angs (about 60 database reads).
 #
-# GitHub drops most scheduled starts, so there are many: the first that gets
-# through stays on through the evening, and the others wait or do nothing.
+# It used to stay on, looking every 15 minutes through the evening and hourly
+# the rest of the day. Edits made after the last look reach the pictures and
+# videos only with a run by hand (Actions → Run workflow), or the next day.
 name: MukhWak watcher
 
 on:
   schedule:
-    - cron: '7,22,37,52 16-23 * * *'  # 10 am – 6 pm Alberta: waits for 6 pm (before ~10:30: one look)
-    - cron: '7,22,37,52 0-5 * * *'    # 6 pm – midnight, if none got through before
-    - cron: '20 6-15 * * *'           # the rest of the day: one look for edits
+    - cron: '7 0 * * *'   # 6:07 pm Alberta
+    - cron: '7 1 * * *'   # 7:07 pm: if it wasn't up yet
+    - cron: '7 2 * * *'   # 8:07 pm: last try
   workflow_dispatch:
 
 permissions:
@@ -25,7 +29,7 @@ concurrency:
 jobs:
   watch:
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
