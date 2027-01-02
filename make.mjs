@@ -423,7 +423,7 @@ await fs.writeFile(path.join(DIR, 'latest.json'), JSON.stringify(index, null, 1)
 
 // 📚 Visitors' copy of SevaLekh's approved meanings and dictionary (snapshot.mjs) —
 // saves the free plan's database reads. Never stops the media if it fails.
-await writeSnapshot(OUT, log);
+await writeSnapshot(OUT, log, PAGES);
 const links = Object.entries(index.langs).map(([l, e]) => `<h2>${l}</h2>` +
   Object.entries(e.story?.videos ?? {}).map(([k, v]) => `<p><a href="${APP}/v/${l}/${k}/?d=${day}">🎬 9:16 ${k}${v.speed ? ' ×' + v.speed : ''} · ${v.seconds}s · ${(v.bytes / 1e6).toFixed(1)} MB</a></p>`).join('') +
   Object.entries(e.post?.videos ?? {}).map(([k, v]) => `<p><a href="mukhwak/${v.file}">🎬 4:5 ${k}${v.speed ? ' ×' + v.speed : ''} · ${v.seconds}s · ${(v.bytes / 1e6).toFixed(1)} MB</a></p>`).join('') +

@@ -1,9 +1,9 @@
 /**
- * ⏰ The watcher (.github/workflows/watch.yml). GitHub starts only a few of a
- * day's scheduled runs, hours late, so a run that does start stays on: it waits
- * for 6 pm Alberta time, looks every 15 minutes until SGPC has the new MukhWak,
- * starts "Daily MukhWak media", then keeps an eye on edited meanings until 11 pm.
- * A run that would outlast GitHub's 6 hours hands over to a fresh one.
+ * ⏰ The watcher (.github/workflows/watch.yml): one look per run, three runs a
+ * day an hour apart from 6 pm Alberta time. A look starts "Daily MukhWak media"
+ * when the new MukhWak is up, or when its meanings were edited and left alone
+ * for an hour; otherwise the next run looks again. (It used to stay on and look
+ * every 15 minutes, which read the database far more often.)
  *
  * Env: GITHUB_TOKEN (actions: write), GITHUB_REPOSITORY, GITHUB_REF_NAME, PAGES_URL.
  */
@@ -11,12 +11,10 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { HOUR, MIN, AFTER_START, untilSixPm, nextLook } from './watch-plan.mjs';
+const MIN = 60_000, HOUR = 60 * MIN;
 
 const { GITHUB_TOKEN, GITHUB_REPOSITORY, GITHUB_REF_NAME = 'main' } = process.env;
-const END = Date.now() + 5 * HOUR + 10 * MIN;
 const say = (m) => console.log(`[${new Date(Date.now() - 6 * HOUR).toISOString().slice(11, 16)} Alberta] ${m}`);
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function api(method, p, body) {
   const r = await fetch(`https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/${p}`, {
@@ -49,29 +47,11 @@ function look() {
   return fs.readFileSync(out, 'utf8').match(/^reason=(.*)$/m)?.[1] ?? 'waiting';
 }
 
-/** Sleeps, or hands over to a fresh run when this one's time is up. */
-async function wait(ms) {
-  // Never hand over while a build is going: the next run would start it again.
-  if (Date.now() + ms <= END || ms === AFTER_START) return sleep(ms);
-  await sleep(Math.max(0, END - Date.now()));
-  say('Six hours is GitHub\'s limit for a run: handing over to a new one.');
-  await start('watch.yml');
-  process.exit(0);
-}
-
 await keepOn();
-for (;;) {
-  const early = untilSixPm(Date.now());
-  if (early) { say(`Waiting ${Math.round(early / MIN)} min for 6 pm.`); await wait(early); continue; }
-  let state = 'waiting';
-  try {
-    state = look();
-    if (state === 'new' || state === 'edited') {
-      await start('daily-mukhwak.yml', { auto: 'true' });
-      say(`Started "Daily MukhWak media" (${state}).`);
-    }
-  } catch (e) { console.log(`::warning::${e.message}`); state = 'waiting'; }
-  const ms = nextLook(state, Date.now());
-  if (ms === null) { say('Nothing more to watch for now.'); break; }
-  await wait(ms);
-}
+try {
+  const state = look();
+  if (state === 'new' || state === 'edited') {
+    await start('daily-mukhwak.yml', { auto: 'true' });
+    say(`Started "Daily MukhWak media" (${state}).`);
+  } else say(`Nothing to start (${state}).`);
+} catch (e) { console.log(`::warning::${e.message}`); }

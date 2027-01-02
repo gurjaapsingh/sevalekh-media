@@ -1,7 +1,7 @@
 /**
  * Quick check before the (slow) robot run: is there anything to make?
  *
- * Run by the watcher (watch.mjs) every 15 minutes and once more by the build
+ * Run by the watcher (watch.mjs) three times a day and once more by the build
  * itself, with no installs, in a few seconds. Says "go" only when today's (India time) MukhWak isn't published
  * yet AND today's text (BaniDB, or SGPC's page while BaniDB lags) and SGPC's audio are up — so early
  * runs simply wait, instead of failing in red. Once published, says "go" again

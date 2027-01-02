@@ -1,5 +1,5 @@
 /**
- * 🔔 SevaLekh notifications — run every 15 minutes by .github/workflows/push.yml.
+ * 🔔 SevaLekh notifications — run once an hour by .github/workflows/push.yml.
  *
  * The app only stores each device's token and choices (pushTokens/{token},
  * src/push.ts). This robot does the rest with Firebase Cloud Messaging, which
